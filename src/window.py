@@ -29,9 +29,9 @@ from .widgets.ob_tree_list_model import ObTreeModel
 from .widgets.theme_switcher import ThemeSwitcher
 
 
-@Gtk.Template(resource_path='/io/github/srngh/obelisk/window.ui')
+@Gtk.Template(resource_path="/io/github/srngh/obelisk/window.ui")
 class ObWindow(Adw.ApplicationWindow):
-    __gtype_name__ = 'ObWindow'
+    __gtype_name__ = "ObWindow"
 
     # Template Elements
     ob_paned = Gtk.Template.Child()
@@ -48,9 +48,8 @@ class ObWindow(Adw.ApplicationWindow):
     obelisk_sidebar = Gtk.Template.Child()
     obelisk_sidebar_viewstack = Gtk.Template.Child()
 
-
     # GSettings
-    _settings = Gio.Settings(schema_id='io.github.srngh.obelisk')
+    _settings = Gio.Settings(schema_id="io.github.srngh.obelisk")
 
     def __init__(self, config=None, **kwargs):
         super().__init__(**kwargs)
@@ -64,40 +63,45 @@ class ObWindow(Adw.ApplicationWindow):
         self.MAX_SIDEBAR_WIDTH = 350
         self.ob_paned.set_position(230)
 
-        self.ob_paned.connect('notify::position', self.on_paned_position_changed)
+        self.ob_paned.connect("notify::position", self.on_paned_position_changed)
         self._saved_sidebar_width = self.ob_paned.get_position()
-        self.toggle_sidebar_btn.connect('toggled', self.on_toggle_sidebar_clicked)
+        self.toggle_sidebar_btn.connect("toggled", self.on_toggle_sidebar_clicked)
 
-        self.search_entry.connect('search-changed', self.on_search_changed)
+        self.search_entry.connect("search-changed", self.on_search_changed)
 
         # Actions
         self.actions = {}
 
         for action in [
-            'connect',
+            "connect",
         ]:
-            gaction = Gio.SimpleAction.new(action, GLib.VariantType.new('s'))
-            gaction.connect('activate', getattr(self, f'_on_{action}_activate'))
+            gaction = Gio.SimpleAction.new(action, GLib.VariantType.new("s"))
+            gaction.connect("activate", getattr(self, f"_on_{action}_activate"))
             self.actions[action] = gaction
             self.add_action(gaction)
 
         # Theme (Adapted from https://gitlab.gnome.org/tijder/blueprintgtk/)
-        self.menu_btn.get_popover().add_child(ThemeSwitcher(), 'themeswitcher')
+        self.menu_btn.get_popover().add_child(ThemeSwitcher(), "themeswitcher")
 
         # Restore last state
-        self._settings.bind('window-width', self,
-                            'default-width', Gio.SettingsBindFlags.DEFAULT)
-        self._settings.bind('window-height', self,
-                            'default-height', Gio.SettingsBindFlags.DEFAULT)
-        self._settings.bind('window-maximized', self,
-                            'maximized', Gio.SettingsBindFlags.DEFAULT)
+        self._settings.bind(
+            "window-width", self, "default-width", Gio.SettingsBindFlags.DEFAULT
+        )
+        self._settings.bind(
+            "window-height", self, "default-height", Gio.SettingsBindFlags.DEFAULT
+        )
+        self._settings.bind(
+            "window-maximized", self, "maximized", Gio.SettingsBindFlags.DEFAULT
+        )
 
         # Wrapping the ListView in a Bin makes the ContextMenu a better size
         ob_list_view_bin = Adw.Bin()
         scrolled_window = Gtk.ScrolledWindow.new()
         ob_list_view_bin.set_child(scrolled_window)
-        self.obelisk_list_view = ObDBListView(config=self.config, parent=ob_list_view_bin)
-        self.obelisk_list_view.connect('activate', self.on_sidebar_item_activated)
+        self.obelisk_list_view = ObDBListView(
+            config=self.config, parent=ob_list_view_bin
+        )
+        self.obelisk_list_view.connect("activate", self.on_sidebar_item_activated)
         scrolled_window.set_child(self.obelisk_list_view)
 
         self.obelisk_sidebar_viewstack.add_named(ob_list_view_bin, "tree")
@@ -105,14 +109,16 @@ class ObWindow(Adw.ApplicationWindow):
         self.obelisk_sidebar_viewstack.set_visible_child_name("tree")
 
         # Connecting the last couple signals
-        self.add_tab_btn.connect('clicked', self.on_add_tab_btn_clicked)
-        self.save_btn.connect('clicked', self.on_save_btn_clicked)
+        self.add_tab_btn.connect("clicked", self.on_add_tab_btn_clicked)
+        self.save_btn.connect("clicked", self.on_save_btn_clicked)
 
         # Search related
         self._search_timeout_id = None
 
         self.search_tree_model = ObTreeModel(conn=self.config.db_handler.conn)
-        self.search_selection_model = Gtk.SingleSelection(model=self.search_tree_model.tree_list_model)
+        self.search_selection_model = Gtk.SingleSelection(
+            model=self.search_tree_model.tree_list_model
+        )
 
         # Shortcut Things
         self.shortcut_controller = Gtk.ShortcutController.new()
@@ -146,7 +152,6 @@ class ObWindow(Adw.ApplicationWindow):
         self.show_search_btn.set_active(not active)
         return True
 
-
     def on_search_changed(self, entry):
         if self._search_timeout_id:
             GLib.source_remove(self._search_timeout_id)
@@ -175,14 +180,14 @@ class ObWindow(Adw.ApplicationWindow):
         # TODO: Perform consecutive searches, when there are more than x=100 results
         cursor = self.config.db_handler.conn.cursor()
         cursor.execute(
-            "SELECT uuid, name, is_folder FROM connections WHERE name LIKE ?", (f"%{query}%",)
+            "SELECT uuid, name, is_folder FROM connections WHERE name LIKE ?",
+            (f"%{query}%",),
         )
         results = cursor.fetchall()
 
         for uuid, name, is_folder in results:
             store = self.search_tree_model.tree_list_model.get_model().get_model()
             store.append(ObTreeNode(uuid=uuid, name=name, is_folder=is_folder))
-
 
     def _on_connect_activate(self, action, node_uuid):
         """
@@ -225,7 +230,6 @@ class ObWindow(Adw.ApplicationWindow):
             expanded_state = row.get_expanded()
             row.set_expanded(not expanded_state)
 
-
     # Sidebar UI Callbacks
 
     def on_save_btn_clicked(self, Button):
@@ -262,10 +266,9 @@ class ObWindow(Adw.ApplicationWindow):
         Spawns a shell inside the flatpak.
         Mostly for testing and debugging.
         """
-        print('clicked tab add button')
+        print("clicked tab add button")
 
         term = ObTerm(db_handler=self.config.db_handler)
 
         term.spawn_sh(self.tab_view)
         term.grab_focus()
-
