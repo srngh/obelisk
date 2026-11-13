@@ -55,3 +55,10 @@ obelisk_sources = [
 ]
 
 install_data(obelisk_sources, install_dir: moduledir)
+
+custom_binaries = [
+  'chroma',
+  '.chromaterm.yml',
+]
+
+install_data(custom_binaries, install_dir: '/app/bin/')

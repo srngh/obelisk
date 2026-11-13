@@ -180,7 +180,7 @@ class ObWindow(Adw.ApplicationWindow):
         results = cursor.fetchall()
 
         for uuid, name, is_folder in results:
-            store = self.search_tree_model.tree_list_model.get_model()
+            store = self.search_tree_model.tree_list_model.get_model().get_model()
             store.append(ObTreeNode(uuid=uuid, name=name, is_folder=is_folder))
 
 

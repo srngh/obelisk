@@ -479,7 +479,7 @@ class ObDBListView(Gtk.ListView):
         is_root = parent_uuid is None or parent_uuid == ROOT_UUID
 
         if is_root:
-            new_children = new_children = self.config.tree_model.get_children(
+            new_children = self.config.tree_model.get_children(
                 parent_uuid=None, uuid=ROOT_UUID
             )
             self.config.tree_model.root_store.splice(

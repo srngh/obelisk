@@ -246,7 +246,12 @@ class ObTerm(Vte.Terminal):
         self.spawn_async(
             Vte.PtyFlags.DEFAULT,
             None,
-            ["/app/bin/ssh-client"],
+            [
+                "/app/bin/chroma",
+                "--config",
+                "/app/bin/.chromaterm.yml",
+                "/app/bin/ssh-client",
+            ],
             env,
             combined_flags,
             None,

@@ -1,0 +1,181 @@
+# palette:
+#   type-text: '#7287fd'
+#   type-flamingo: '#dd7878'
+#   type-teal: '#179299'
+#   type-red: '#d20f39'
+#   type-sapphire: '#209fb5'
+#   type-peach: '#fe640b'
+#   type-mauve: '#8839ef'
+#   type-green: '#40a02b'
+#   type-base: '#313244'
+#   type-yellow: '#df8e1d'
+#   type-blue: '#1e66f5'
+#   type-black: '#000000'
+#   status-1: '#c91800'
+#   status-2: '#c96901'
+#   status-3: '#ca9102'
+#   status-4: '#cab902'
+#   status-5: '#a2bc02'
+#   status-6: '#79bf02'
+#   status-7: '#28c501'
+
+palette:
+  type-blue: '#3584e4'
+  type-teal: '#2190a4'
+  type-green: '#3a944a'
+  type-yellow: '#c88800'
+  type-orange: '#ed5b00'
+  type-red: '#e62d42'
+  type-pink: '#d56199'
+  type-purple: '#9141ac'
+  type-slate: '#6f8396'
+  type-text: '#7287fd'
+  type-base: '#313244'
+  status-1: '#c91800'
+  status-2: '#c96901'
+  status-3: '#ca9102'
+  status-4: '#cab902'
+  status-5: '#a2bc02'
+  status-6: '#79bf02'
+  status-7: '#28c501'
+
+rules:
+- description: URL
+  regex: |
+    (?ix)\b
+        ((htt|ft|lda)ps?|telnet|ssh)://  # Scheme
+        ([-%:\w\\/]{1,256}@)?  # User info
+        [-\w]{1,63}(\.[-\w]{1,63}){0,126}(:\d{1,5})?  # Host and port
+        (/[-+=~@%&?#.:;,\w\\/()]*)?  # Path, query, and fragment
+    ((?=[.:;,)])|\b)  # Avoid highlighting trailing path characters by matching them in a lookahead
+  # color: f.type-sapphire
+  color: f.type-teal
+  exclusive: true
+
+- description: IPv4_color
+  regex: \b(?<!\.)((25[0-5]|(2[0-4]|[0-1]?\d)?\d)\.){3}(25[0-5]|(2[0-4]|[0-1]?\d)?\d)(/\d+)?\b
+  # color: f.type-sapphire bold
+  color: f.type-teal bold
+  exclusive: true
+
+- description: IPv6
+  regex: |
+    (?ix)(?<![\w:])(
+        ([\da-f]{1,4}:){7}[\da-f]{1,4}|  # 1:2:3:4:5:6:7:8
+        [\da-f]{1,4}:(:[\da-f]{1,4}){1,6}|  # 1::3:4:5:6:7:8
+        ([\da-f]{1,4}:){1,2}(:[\da-f]{1,4}){1,5}|  # 1:2::4:5:6:7:8
+        ([\da-f]{1,4}:){1,3}(:[\da-f]{1,4}){1,4}|  # 1:2:3::5:6:7:8
+        ([\da-f]{1,4}:){1,4}(:[\da-f]{1,4}){1,3}|  # 1:2:3:4::6:7:8
+        ([\da-f]{1,4}:){1,5}(:[\da-f]{1,4}){1,2}|  # 1:2:3:4:5::7:8
+        ([\da-f]{1,4}:){1,6}:[\da-f]{1,4}|  # 1:2:3:4:5:6::8
+        ([\da-f]{1,4}:){1,7}:|  # 1:2:3:4:5:6:7::
+        :((:[\da-f]{1,4}){1,7}|:)  # ::2:3:4:5:6:7:8
+    )(:(?=\W))?  # \W is an exclusive-flag hack to color the : before an IPv4-embedded address
+    (%[\da-z]+)?  # Zone index
+    (/\d+)?  # Prefix length
+    (?!:?\w)
+  color: f.type-red bold
+  exclusive: true
+
+- description: MAC address_color
+  regex: |
+    (?ix)\b(
+        (?<!:)([\da-f]{1,2}:){5}[\da-f]{1,2}(?!:)|  # 11:22:33:aa:bb:cc
+        (?<!\.)([\da-f]{4}\.){2}[\da-f]{4}(?!\.)  # 1122.33aa.bbcc
+    )\b
+  # color: f.type-sapphire bold
+  color: f.type-teal bold
+  exclusive: true
+
+- description: Aruba specific Date/Time syslog format
+  regex: (?i)^((\d){4}-(\d){2}-(\d){2})T((\d){2}:(\d){2}:(\d){2}\.(\d){6})\+(\d){2}:(\d){2}
+  # color: f.type-peach
+  color: f.type-orange
+  exclusive: true
+
+- description: Generic - Bad
+  regex: (?i)\b(password|abnormal(ly)?|down|los(t|ing)|err(ors?)?|(den(y|ies|ied)?)|reject(ing|ed)?|drop(ped|s)?|(err\-)?disabled?|(timed?\-?out)|fail(s|ed|iure)?|disconnect(ed)?|unreachable|invalid|bad|notconnect|unusable|blk|inaccessible|wrong|collisions?|unsynchronized|mismatch|runts)\b
+  color: f.type-red bold
+
+- description: Generic - Ambigious bad
+  regex: (?i)\b(no(pe)?|exit(ed)?|reset(t?ing)?|discard(ed|ing)?|block(ed|ing)?|filter(ed|ing)?|stop(p(ed|ing))?|never|bad)\b
+  color: f.type-yellow bold
+
+- description: Generic - Not too bad
+  regex: (?i)\b(warnings?)\b
+  color: f.type-yellow bold
+
+- description: Generic - Ambigious good
+  regex: (?i)\b(ye(s|ah?|p)?|start(ed|ing)?|running|good|established)\b
+  color: f.type-green bold
+
+- description: Generic - Good
+  regex: (?i)\b(up|ok(ay)?|permit(ed|s)?|accept(s|ed)?|enabled?|online|succe((ss(ful|fully)?)|ed(ed)?)?|connect(ed)?|reachable|valid|forwarding|synchronized)\b
+  color: f.type-green bold
+
+- description: STP Topology Change
+  regex: (Topology Change)
+  color: f.type-red bold
+
+- description: Username
+  regex: (?ix)^(\w+)@
+  color:
+    1: f.type-green
+    0: f.type-text
+
+- description: log level info,debug,notice
+  regex: (LOG_INFO)
+  color: f.type-green
+
+- description: log level err,warn
+  regex: (?i)LOG_(ERR|WARN)
+  color: f.type-yellow
+
+- description: log level crit
+  regex: (LOG_CRIT)
+  color: f.type-red
+
+- description: interfaces
+  # regex: (?i)(interface)?(\d\/\d\d?\/\d+)?|(vlan ?\d+)?|(lag ?\d+|vxlan ?\d+)?
+  regex: (?i)(interface)?((\d\/\d\d?\/\d+)|((vlan|lag|vxlan)\s\d+))?
+  color:
+    0: f.type-blue bold
+    1: f.type-text bold
+
+- description: CX hostnames
+  regex: (?i)^(([\w\-_]+)(\([\w\d\-_<>,\/]+\))*\#)
+  color:
+    2: f.type-green bold
+    3: f.type-yellow
+  exclusive: true
+
+- description: Comware hostnames
+  regex: (?i)^(\<|\[)([\w\d\/\-\.]+)(\>|\])
+  color:
+    1: f.type-yellow
+    2: f.type-green bold
+    3: f.type-yellow
+  exclusive: true
+
+- description: waiting for link
+  regex: (Waiting for link)
+  color: f.type-yellow bold
+
+- description: admin shut
+  regex: Administratively
+  color: f.type-red bold
+
+- description: shutdown
+  regex: (shutdown)
+  # color: f.type-peach bold
+  color: f.type-orange bold
+
+- description: table separators
+  regex: ^(-+)$
+  # color: f.type-flamingo
+  color: f.type-pink
+
+- description: vlan tagging
+  regex: (?i)vlan (access (\d+)|trunk (allowed (all|([\d\-\,]+))|native \d+( tag)?))
+  # color: f.type-peach bold
+  color: f.type-orange bold
