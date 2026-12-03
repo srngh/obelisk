@@ -7,6 +7,11 @@ template $ObEditItemDialog: Adw.Dialog {
       [overlay]
       Adw.Banner err_banner {
         button-label: _("Got it");
+
+        css-classes: [
+          "destructive-action",
+        ];
+
         title: "Invalid IP Adress or FQDN";
         valign: start;
       }
