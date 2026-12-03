@@ -3,7 +3,7 @@ using Adw 1;
 
 template $ObEditItemDialog: Adw.Dialog {
   child: Adw.ToolbarView {
-    content: Gtk.Overlay {
+    content: Overlay {
       [overlay]
       Adw.Banner err_banner {
         button-label: _("Got it");
@@ -13,13 +13,11 @@ template $ObEditItemDialog: Adw.Dialog {
 
       Adw.ViewStack ob_vstk {
         Adw.ViewStackPage {
-          icon-name: "network-transmit-receive-symbolic";
-          name: "con_page";
-          title: "Connection";
-
           child: Box {
+            margin-bottom: 25;
             margin-end: 50;
             margin-start: 50;
+            margin-top: 25;
             orientation: vertical;
 
             Adw.PreferencesGroup {
@@ -50,8 +48,8 @@ template $ObEditItemDialog: Adw.Dialog {
             }
 
             Adw.PreferencesGroup {
-              margin-top: 25;
               margin-bottom: 25;
+              margin-top: 25;
 
               Adw.SwitchRow is_jumphost {
                 subtitle: "Can be used as jumphost by other connections";
@@ -69,6 +67,10 @@ template $ObEditItemDialog: Adw.Dialog {
               }
             }
           };
+
+          icon-name: "globe-equator-symbolic";
+          name: "con_page";
+          title: "Connection";
         }
 
         Adw.ViewStackPage {
@@ -114,8 +116,40 @@ template $ObEditItemDialog: Adw.Dialog {
             }
           };
 
-          icon-name: "gtk-authentication-symbolic";
+          icon-name: "key-symbolic";
           title: "Authentication";
+        }
+
+        Adw.ViewStackPage {
+          child: Box {
+            margin-bottom: 25;
+            margin-end: 50;
+            margin-start: 50;
+            margin-top: 25;
+            orientation: vertical;
+
+            Adw.PreferencesGroup {
+              margin-bottom: 25;
+              title: "Inherit Settings";
+
+              Adw.ComboRow inherit_term_settings {}
+            }
+
+            Adw.PreferencesGroup {
+              can-focus: false;
+              can-target: false;
+              opacity: 0.5;
+              title: "Individual Settings";
+
+              Adw.SwitchRow use_chromaterm {
+                subtitle: "Color highlighting based on regex rules";
+                title: "Use Chromaterm";
+              }
+            }
+          };
+
+          icon-name: "org.gnome.Terminal-symbolic";
+          title: "Terminal";
         }
       }
     };

@@ -70,6 +70,9 @@ class ObEditItemDialog(Adw.Dialog):
     password_input = Gtk.Template.Child()
     priv_key_input = Gtk.Template.Child()
 
+    ## Terminal Settings
+    use_chromaterm = Gtk.Template.Child()
+
     ## Buttons
     cancel_button = Gtk.Template.Child()
     confirm_button = Gtk.Template.Child()
@@ -255,6 +258,7 @@ class ObEditItemDialog(Adw.Dialog):
         node = list_item.get_item()
         label = list_item.get_child()
         label.set_label(node.name)
+        label.set_justify(0)  # justify left
 
     def eq_func(self, jump_node, tree_node) -> bool:
         """
