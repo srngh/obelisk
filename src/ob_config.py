@@ -146,21 +146,34 @@ class ObDBConfig(GObject.Object, Gio.ListModel):
         :param node: The node that should be removed from the model.
         :type node: ObTreeNode
         """
-        cursor = self.db_handler.conn.cursor()
+        
+        self.__recursive_remove(tree_node.uuid)
 
-        node = self.db_handler.get_item_data(tree_node.uuid)
+    def __recursive_remove(self, uuid):
+        """
+        Pass a uuid and the folder and all child items will be deleted.
+        """
+        children = self.db_handler.get_child_uuids(uuid)
+
+        if children is not []:
+            for child_uuid in children:
+                self.__recursive_remove(child_uuid)
 
         self.db_handler.conn.execute("BEGIN TRANSACTION;")
+
+        node = self.db_handler.get_item_data(uuid)
+        cursor = self.db_handler.conn.cursor()
         cursor.execute(
             "DELETE FROM authentication WHERE auth_uuid = ?", (node.auth_uuid,)
         )
-        cursor.execute("DELETE FROM connections WHERE uuid = ?", (node.uuid,))
+        cursor.execute("DELETE FROM connections WHERE uuid = ?", (uuid,))
 
         try:
             self.db_handler.conn.commit()
         except sqlite3.Error as e:
             print("Could not remove node and auth:", e)
             self.db_handler.conn.rollback()
+
 
     def clone_item(self, node_uuid, new_parent_uuid) -> bool:
         """

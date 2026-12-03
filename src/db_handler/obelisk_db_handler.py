@@ -432,7 +432,7 @@ class ObeliskDBHandler:
         else:
             return False
 
-    def get_child_items(self, node_uuid) -> list:
+    def get_child_items(self, node_uuid: str) -> list:
         """
         Get all child items of a folder.
         There is no explicit check if the provided uuid belongs to a folder or item.
@@ -442,6 +442,22 @@ class ObeliskDBHandler:
         :type node_uuid: str
         """
         cursor = self.conn.cursor()
-        cursor.execute("SELECT * from connections WHERE parent_uuid = ?", (node_uuid,))
+        cursor.execute("SELECT * FROM connections WHERE parent_uuid = ?", (node_uuid,))
         res = cursor.fetchall()
         return res
+
+    def get_child_uuids(self, node_uuid: str) -> list:
+        """
+        Get only the uuids of all children of a folder.
+        There is no explicit check if the provided uuid belongs to a folder or item.
+        A lookup of an item uuid simply returns an empty list.
+
+        :param node_uuid: The uuid for which to look up child items.
+        :type node_uuid: str
+        """
+        uuids = []
+        cursor = self.conn.cursor()
+        cursor.execute("SELECT uuid FROM connections WHERE parent_uuid = ?", (node_uuid,))
+        res = cursor.fetchall()
+        uuids = [uuid[0] for uuid in res]
+        return uuids
