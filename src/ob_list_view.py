@@ -177,7 +177,6 @@ class ObDBListView(Gtk.ListView):
         :type list_item: Gtk.ListItem
         """
         widget = ObTreeWidget()
-        widget.image.set_visible(False)
 
         drag_source = Gtk.DragSource()
         drag_source.set_actions(Gdk.DragAction.MOVE)
@@ -190,6 +189,9 @@ class ObDBListView(Gtk.ListView):
         widget.add_controller(drop_target)
 
         list_item.set_child(widget)
+
+        list_item._icon_binding = None
+        list_item._class_binding = None
 
     def on_bind(self, factory, list_item):
         """
@@ -209,9 +211,20 @@ class ObDBListView(Gtk.ListView):
         widget.update_bind()
 
         if node.is_folder:
-            widget.image.set_visible(False)
+            widget.icon.set_css_classes(["folder-icon"])
+            list_item._icon_binding = list_row.bind_property(
+                "expanded",
+                widget.icon, "icon-name",
+                GObject.BindingFlags.SYNC_CREATE,
+                self._get_folder_icon
+            )
+
+            list_item._class_binding = list_row.bind_property(
+                "expanded", widget.icon, "css-classes",
+                GObject.BindingFlags.SYNC_CREATE, self._get_folder_classes,
+            )
         else:
-            widget.image.set_visible(True)
+            widget.icon.set_from_icon_name("org.gnome.Terminal-symbolic")
 
         binding = node.bind_property(
             "name", widget.label, "label", GObject.BindingFlags.SYNC_CREATE
@@ -231,7 +244,14 @@ class ObDBListView(Gtk.ListView):
         if hasattr(list_item, "_name_binding") and list_item._name_binding:
             list_item._name_binding.unbind()
             list_item._name_binding = None
-        widget.image.set_visible(False)
+
+        if list_item._icon_binding is not None:
+            list_item._icon_binding.unbind()
+            list_item._icon_binding = None
+
+        if list_item._class_binding is not None:
+            list_item._class_binding.unbind()
+            list_item._class_binding = None
 
     def __on_button_press(self, gesture, npress, x, y):
         """
@@ -611,6 +631,11 @@ class ObDBListView(Gtk.ListView):
         self.__refresh_folder(dialog=None, parent_uuid=old_parent_uuid)
         return True
 
+    def _get_folder_icon(self, _binding, expanded):
+        return "folder-open-symbolic" if expanded else "folder-closed-symbolic"
+
+    def _get_folder_classes(self, _binding, expanded):
+        return ["folder-icon", "open"] if expanded else ["folder-icon"]
 
 class ObTreeWidget(Gtk.Box):
     __gtype_name__ = "ObTreeWidget"
@@ -618,11 +643,11 @@ class ObTreeWidget(Gtk.Box):
     def __init__(self):
         super().__init__(spacing=6)
         self.expander = ObTreeExpander()
-        self.image = Gtk.Image.new_from_icon_name("org.gnome.Terminal-symbolic")
+        self.icon = Gtk.Image()
         self.label = Gtk.Label(halign=Gtk.Align.START)
 
         self.append(self.expander)
-        self.append(self.image)
+        self.append(self.icon)
         self.append(self.label)
 
     def update_bind(self):
